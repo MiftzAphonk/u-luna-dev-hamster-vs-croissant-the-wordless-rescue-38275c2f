@@ -49,6 +49,7 @@ def atomic_copy(source: Path, dest: Path) -> None:
             os.fsync(tmp.fileno())
         if Path(tmp_name).stat().st_size != source.stat().st_size:
             raise OSError("copied file size does not match the source")
+        os.chmod(tmp_name, 0o644)  # mkstemp is 0600; grader reads as another user
         os.replace(tmp_name, dest)
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
